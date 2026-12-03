@@ -1,0 +1,65 @@
+---
+title: "State Feedback - Stabilization"
+format: 
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-tools: true
+jupyter: python3
+---
+
+## Slide 2 - Motivation
+
+## Slide X - Lynx/Hair Example
+
+```{python}
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+
+def lynx_hair_dynamics(t, x):
+    # Parameters
+    a = 3.2  # Growth rate of lynx population
+    b = 0.6  # Predation rate of lynx on hair
+    c = 50  # Growth rate of hair population
+    d = 0.56  # Natural death rate of hair
+    k = 125  # Carrying capacity of hair population
+    r = 1.6  # Control input (e.g., controlling food source for Hairs)
+    
+    H = x[0]
+    L = x[1]
+
+    H_eq = 20.6
+    L_eq = 29.5
+    x_eq = np.array([H_eq, L_eq])
+
+    # Contol Law
+    K = np.array([0.025, -0.052])  # State feedback gain
+    k_f = 0.002 # Feedforward gain
+
+    L_d = 30.0
+    u = -K@(x - x_eq) + k_f*(L_d - L)  # State feedback control law
+    # Dynamics equations
+    dH = (r + u)*H*(1 - H/k) - a*H*L/(c + H)  # Hare population dynamics
+    dL = b*a*H*L/(c + H) - d*L  # Lynx population dynamics
+
+    return np.array([dH, dL])
+
+fig = plt.figure(figsize=(10, 6))
+# Initial conditions: [Hare population, Lynx population]
+x0 = [20, 15]
+t = np.linspace(0, 100, 1000)
+
+sol = solve_ivp(lynx_hair_dynamics, [t[0], t[-1]], x0, t_eval=t)
+
+plt.plot(sol.t, sol.y[0], label='Hare Population')
+plt.plot(sol.t, sol.y[1], label='Lynx Population')
+
+plt.xlabel('Time')
+plt.ylabel('Population')
+plt.title('Lynx-Hare Population Dynamics')
+plt.legend()
+plt.grid(True)
+```

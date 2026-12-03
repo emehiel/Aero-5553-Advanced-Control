@@ -1,0 +1,12 @@
+{
+  "hash": "84081a39535f8666d415d65e27a845ef",
+  "result": {
+    "engine": "jupyter",
+    "markdown": "---\ntitle: \"State Feedback - Stabilization\"\nformat: \n  html:\n    theme: cosmo\n    toc: true\n    toc-depth: 2\n    code-fold: true\n    code-tools: true\njupyter: python3\n---\n\n## Slide 2 - Motivation\n\n## Slide X - Lynx/Hair Example\n\n::: {#c0fe5a2d .cell execution_count=1}\n``` {.python .cell-code}\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\n\ndef lynx_hair_dynamics(t, x):\n    # Parameters\n    a = 3.2  # Growth rate of lynx population\n    b = 0.6  # Predation rate of lynx on hair\n    c = 50  # Growth rate of hair population\n    d = 0.56  # Natural death rate of hair\n    k = 125  # Carrying capacity of hair population\n    r = 1.6  # Control input (e.g., controlling food source for Hairs)\n    \n    H = x[0]\n    L = x[1]\n\n    H_eq = 20.6\n    L_eq = 29.5\n    x_eq = np.array([H_eq, L_eq])\n\n    # Contol Law\n    K = np.array([0.025, -0.052])  # State feedback gain\n    k_f = 0.002 # Feedforward gain\n\n    L_d = 30.0\n    u = -K@(x - x_eq) + k_f*(L_d - L)  # State feedback control law\n    # Dynamics equations\n    dH = (r + u)*H*(1 - H/k) - a*H*L/(c + H)  # Hare population dynamics\n    dL = b*a*H*L/(c + H) - d*L  # Lynx population dynamics\n\n    return np.array([dH, dL])\n\nfig = plt.figure(figsize=(10, 6))\n# Initial conditions: [Hare population, Lynx population]\nx0 = [20, 15]\nt = np.linspace(0, 100, 1000)\n\nsol = solve_ivp(lynx_hair_dynamics, [t[0], t[-1]], x0, t_eval=t)\n\nplt.plot(sol.t, sol.y[0], label='Hare Population')\nplt.plot(sol.t, sol.y[1], label='Lynx Population')\n\nplt.xlabel('Time')\nplt.ylabel('Population')\nplt.title('Lynx-Hare Population Dynamics')\nplt.legend()\nplt.grid(True)\n```\n\n::: {.cell-output .cell-output-display}\n![](07_2-stabilization_files/figure-html/cell-2-output-1.png){width=809 height=525}\n:::\n:::\n\n\n",
+    "supporting": [
+      "07_2-stabilization_files\\figure-html"
+    ],
+    "filters": [],
+    "includes": {}
+  }
+}
